@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Club EOY Tournament</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0a;
+    --surface: #111811;
+    --surface2: #182018;
+    --border: #2a3a2a;
+    --green: #4ade80;
+    --green-dim: #22c55e;
+    --green-muted: #166534;
+    --gold: #fbbf24;
+    --silver: #94a3b8;
+    --bronze: #a16207;
+    --text: #e8f0e8;
+    --text-dim: #6b7f6b;
+    --tier-s: #fbbf24;
+    --tier-a: #4ade80;
+    --tier-b: #60a5fa;
+    --tier-c: #f9a8d4;
+    --tier-d: #fb923c;
+    --tier-e: #a78bfa;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* chess pattern bg */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+repeating-conic-gradient(#ffffff03 0% 25%, transparent 0% 50%);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* HEADER */
+header {
+text-align: center;
+padding: 48px 20px 32px;
+position: relative;
+}
+.crown { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+header h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(2rem, 5vw, 3.2rem);
+font-weight: 900;
+letter-spacing: -1px;
+color: var(–text);
+line-height: 1.1;
+}
+header h1 span { color: var(–green); }
+.subtitle {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.75rem;
+color: var(–text-dim);
+margin-top: 10px;
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+.live-dot {
+display: inline-block;
+width: 7px; height: 7px;
+background: var(–green);
+border-radius: 50%;
+margin-right: 6px;
+animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+0%,100% { opacity:1; transform:scale(1); }
+50% { opacity:0.4; transform:scale(0.8); }
+}
+
+/* NAV TABS */
+.tabs {
+display: flex;
+gap: 4px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 4px;
+margin-bottom: 28px;
+}
+.tab {
+flex: 1;
+padding: 9px 12px;
+border: none;
+background: transparent;
+color: var(–text-dim);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.75rem;
+letter-spacing: 1px;
+text-transform: uppercase;
+cursor: pointer;
+border-radius: 7px;
+transition: all 0.2s;
+}
+.tab.active {
+background: var(–green-muted);
+color: var(–green);
+}
+.tab:hover:not(.active) { color: var(–text); background: var(–surface2); }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* STANDINGS TABLE */
+.section-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.68rem;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(–text-dim);
+margin-bottom: 12px;
+}
+
+.standings-table {
+width: 100%;
+border-collapse: separate;
+border-spacing: 0 4px;
+}
+.standings-table th {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–text-dim);
+padding: 6px 14px;
+text-align: left;
+border-bottom: 1px solid var(–border);
+}
+.standings-table th.center { text-align: center; }
+.standings-table td {
+padding: 12px 14px;
+background: var(–surface);
+border-top: 1px solid var(–border);
+border-bottom: 1px solid var(–border);
+font-size: 0.92rem;
+transition: background 0.15s;
+}
+.standings-table td:first-child {
+border-left: 1px solid var(–border);
+border-radius: 8px 0 0 8px;
+}
+.standings-table td:last-child {
+border-right: 1px solid var(–border);
+border-radius: 0 8px 8px 0;
+text-align: center;
+}
+.standings-table tr:hover td { background: var(–surface2); }
+
+.rank-num {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.3rem;
+font-weight: 700;
+color: var(–text-dim);
+text-align: center;
+min-width: 36px;
+display: inline-block;
+}
+.rank-1 { color: var(–gold); }
+.rank-2 { color: var(–silver); }
+.rank-3 { color: #cd7c2e; }
+
+.player-name {
+font-weight: 500;
+font-size: 0.97rem;
+}
+.player-seed {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.68rem;
+color: var(–text-dim);
+margin-top: 2px;
+}
+
+.tier-badge {
+display: inline-block;
+width: 26px; height: 26px;
+border-radius: 6px;
+font-family: ‘DM Mono’, monospace;
+font-weight: 500;
+font-size: 0.75rem;
+text-align: center;
+line-height: 26px;
+color: #000;
+}
+
+.round-scores {
+display: flex;
+gap: 5px;
+justify-content: center;
+}
+.score-pip {
+width: 28px; height: 28px;
+border-radius: 6px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.78rem;
+font-weight: 500;
+border: 1px solid var(–border);
+background: var(–surface2);
+color: var(–text-dim);
+}
+.score-pip.win { background: #14532d; border-color: var(–green); color: var(–green); }
+.score-pip.draw { background: #1e3a5f; border-color: #60a5fa; color: #93c5fd; }
+.score-pip.loss { background: #3b1515; border-color: #f87171; color: #fca5a5; }
+
+.total-score {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.4rem;
+font-weight: 700;
+color: var(–green);
+}
+
+/* ROUNDS PANEL */
+.round-selector {
+display: flex;
+gap: 6px;
+margin-bottom: 20px;
+flex-wrap: wrap;
+}
+.rnd-btn {
+padding: 7px 16px;
+border: 1px solid var(–border);
+background: var(–surface);
+color: var(–text-dim);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.72rem;
+letter-spacing: 1px;
+border-radius: 6px;
+cursor: pointer;
+transition: all 0.15s;
+text-transform: uppercase;
+}
+.rnd-btn.active { border-color: var(–green); color: var(–green); background: var(–green-muted); }
+.rnd-btn:hover:not(.active) { color: var(–text); border-color: #4a5a4a; }
+
+.matchup-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 10px;
+}
+.matchup-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 14px 16px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.board-num {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+color: var(–text-dim);
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+.matchup-players {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.matchup-player {
+flex: 1;
+font-size: 0.9rem;
+font-weight: 500;
+}
+.matchup-player.white-side { text-align: left; }
+.matchup-player.black-side { text-align: right; }
+.vs-sep {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+color: var(–text-dim);
+flex-shrink: 0;
+}
+.matchup-result {
+text-align: center;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.8rem;
+padding: 4px 0;
+border-top: 1px solid var(–border);
+}
+.result-pending { color: var(–text-dim); }
+.result-white { color: var(–green); }
+.result-black { color: #60a5fa; }
+.result-draw { color: var(–gold); }
+
+/* ADMIN PANEL */
+.admin-gate {
+max-width: 340px;
+margin: 40px auto;
+text-align: center;
+}
+.admin-gate h3 {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.4rem;
+margin-bottom: 6px;
+}
+.admin-gate p { color: var(–text-dim); font-size: 0.85rem; margin-bottom: 20px; }
+
+.field-group { margin-bottom: 14px; text-align: left; }
+.field-group label {
+display: block;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.68rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–text-dim);
+margin-bottom: 5px;
+}
+input, select {
+width: 100%;
+background: var(–surface);
+border: 1px solid var(–border);
+color: var(–text);
+padding: 10px 13px;
+border-radius: 7px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.92rem;
+outline: none;
+transition: border-color 0.15s;
+}
+input:focus, select:focus { border-color: var(–green); }
+select option { background: var(–surface); }
+
+.btn {
+width: 100%;
+padding: 11px;
+background: var(–green-muted);
+border: 1px solid var(–green);
+color: var(–green);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.8rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+border-radius: 7px;
+cursor: pointer;
+transition: all 0.15s;
+}
+.btn:hover { background: #166534cc; }
+.btn.danger { background: #3b1515; border-color: #f87171; color: #fca5a5; }
+.btn.danger:hover { background: #4b1a1a; }
+
+.admin-content { display: none; }
+.admin-content.visible { display: block; }
+
+.admin-section {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 20px;
+margin-bottom: 16px;
+}
+.admin-section h4 {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.1rem;
+margin-bottom: 14px;
+padding-bottom: 10px;
+border-bottom: 1px solid var(–border);
+}
+
+.player-list-admin {
+display: flex;
+flex-direction: column;
+gap: 6px;
+margin-bottom: 14px;
+max-height: 300px;
+overflow-y: auto;
+}
+.player-row-admin {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 8px 10px;
+background: var(–surface2);
+border-radius: 7px;
+border: 1px solid var(–border);
+}
+.player-row-admin .pname {
+flex: 1;
+font-size: 0.88rem;
+}
+.player-row-admin .tier-select {
+width: 70px;
+padding: 5px 8px;
+font-size: 0.8rem;
+}
+.player-row-admin .seed-disp {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.7rem;
+color: var(–text-dim);
+width: 40px;
+text-align: center;
+}
+.remove-btn {
+background: none;
+border: none;
+color: #f87171;
+cursor: pointer;
+font-size: 1rem;
+padding: 0 4px;
+opacity: 0.5;
+transition: opacity 0.15s;
+}
+.remove-btn:hover { opacity: 1; }
+
+.add-player-form {
+display: grid;
+grid-template-columns: 1fr auto auto;
+gap: 8px;
+align-items: end;
+}
+.add-player-form .btn { width: auto; padding: 10px 18px; }
+
+/* Result entry */
+.result-form {
+display: grid;
+grid-template-columns: 1fr 1fr auto auto;
+gap: 8px;
+align-items: end;
+}
+.result-form .btn { width: auto; padding: 10px 18px; }
+
+.msg {
+padding: 10px 14px;
+border-radius: 7px;
+font-size: 0.83rem;
+font-family: ‘DM Mono’, monospace;
+margin-top: 10px;
+display: none;
+}
+.msg.success { background: #14532d; border: 1px solid var(–green); color: var(–green); display: block; }
+.msg.error { background: #3b1515; border: 1px solid #f87171; color: #fca5a5; display: block; }
+
+.round-status {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 14px;
+padding: 10px 14px;
+background: var(–surface2);
+border-radius: 8px;
+border: 1px solid var(–border);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.75rem;
+color: var(–text-dim);
+}
+
+.empty-state {
+text-align: center;
+padding: 48px 20px;
+color: var(–text-dim);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+.empty-state p { font-size: 0.88rem; }
+
+/* responsive */
+@media (max-width: 600px) {
+.result-form, .add-player-form { grid-template-columns: 1fr 1fr; }
+.result-form .btn, .add-player-form .btn { grid-column: 1/-1; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="crown">♟</span>
+    <h1>Chess Club <span>EOY</span> Tournament</h1>
+    <div class="subtitle"><span class="live-dot"></span>Live Standings · Swiss Format</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('standings')">Standings</button>
+    <button class="tab" onclick="showPanel('rounds')">Rounds</button>
+    <button class="tab" onclick="showPanel('admin')">Admin</button>
+  </div>
+
+  <!-- STANDINGS PANEL -->
+
+  <div id="panel-standings" class="panel active">
+    <p class="section-label">Live Rankings</p>
+    <div id="standings-container"></div>
+  </div>
+
+  <!-- ROUNDS PANEL -->
+
+  <div id="panel-rounds" class="panel">
+    <div class="round-selector" id="round-selector"></div>
+    <div id="rounds-container"></div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+
+  <div id="panel-admin" class="panel">
+    <div id="admin-gate" class="admin-gate">
+      <h3>Admin Access</h3>
+      <p>Enter the password to manage the tournament</p>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')checkPass()">
+      </div>
+      <button class="btn" onclick="checkPass()">Unlock Admin</button>
+      <div id="pass-msg" class="msg"></div>
+    </div>
+
+```
+<div id="admin-content" class="admin-content">
+
+  <!-- Add Player -->
+  <div class="admin-section">
+    <h4>Add Player</h4>
+    <div class="add-player-form">
+      <div class="field-group" style="margin:0">
+        <label>Name</label>
+        <input type="text" id="new-player-name" placeholder="Player name">
+      </div>
+      <div class="field-group" style="margin:0">
+        <label>Tier</label>
+        <select id="new-player-tier">
+          <option value="S">S</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C" selected>C</option>
+          <option value="D">D</option>
+          <option value="E">E</option>
+        </select>
+      </div>
+      <button class="btn" onclick="addPlayer()" style="margin-top:18px">Add</button>
+    </div>
+    <div id="add-msg" class="msg"></div>
+  </div>
+
+  <!-- Player List -->
+  <div class="admin-section">
+    <h4>Players & Tiers <span style="color:var(--text-dim);font-size:0.8rem;font-family:'DM Mono',monospace;" id="player-count"></span></h4>
+    <div class="player-list-admin" id="player-list-admin"></div>
+    <button class="btn" onclick="recalculateSeeds()" style="margin-top:4px">↻ Recalculate Seeds from Tiers</button>
+    <div id="recalc-msg" class="msg"></div>
+  </div>
+
+  <!-- Enter Results -->
+  <div class="admin-section">
+    <h4>Enter Round Result</h4>
+    <div class="result-form">
+      <div class="field-group" style="margin:0">
+        <label>Round</label>
+        <select id="res-round">
+          <option value="1">Round 1</option>
+          <option value="2">Round 2</option>
+          <option value="3">Round 3</option>
+          <option value="4">Round 4</option>
+          <option value="5">Round 5</option>
+        </select>
+      </div>
+      <div class="field-group" style="margin:0">
+        <label>Board</label>
+        <select id="res-board"></select>
+      </div>
+      <div class="field-group" style="margin:0">
+        <label>Result</label>
+        <select id="res-result">
+          <option value="W">White wins</option>
+          <option value="D">Draw</option>
+          <option value="L">Black wins</option>
+        </select>
+      </div>
+      <button class="btn" onclick="enterResult()" style="margin-top:18px">Save</button>
+    </div>
+    <div id="result-msg" class="msg"></div>
+  </div>
+
+  <!-- Generate Pairings -->
+  <div class="admin-section">
+    <h4>Round Pairings</h4>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="field-group" style="margin:0;flex:1;min-width:120px">
+        <label>Round</label>
+        <select id="pair-round">
+          <option value="1">Round 1 (auto Swiss fold)</option>
+          <option value="2">Round 2</option>
+          <option value="3">Round 3</option>
+          <option value="4">Round 4</option>
+          <option value="5">Round 5</option>
+        </select>
+      </div>
+      <button class="btn" onclick="generatePairings()" style="margin-top:18px;flex-shrink:0">Generate</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-dim);margin-top:8px;font-family:'DM Mono',monospace;">Round 1 uses Swiss fold seeding. Rounds 2–5 pair by current standings (equal points together).</p>
+    <div id="pair-msg" class="msg"></div>
+  </div>
+
+  <button class="btn danger" onclick="if(confirm('Reset ALL tournament data?'))resetAll()">Reset All Data</button>
+</div>
+```
+
+  </div>
+
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const ADMIN_PASS = "chess2025";
+
+const TIER_ORDER = ["S","A","B","C","D","E"];
+const TIER_COLORS = { S:"#fbbf24", A:"#4ade80", B:"#60a5fa", C:"#f9a8d4", D:"#fb923c", E:"#a78bfa" };
+
+const DEFAULT_PLAYERS = [
+  {name:"Cooper T",    tier:"S"},
+  {name:"Eli E",       tier:"A"},
+  {name:"Liam Lipps",  tier:"A"},
+  {name:"Austin B",    tier:"A"},
+  {name:"Nathan Mum",  tier:"B"},
+  {name:"Dom G",       tier:"B"},
+  {name:"Carter Tharpe",tier:"B"},
+  {name:"Odin S",      tier:"B"},
+  {name:"Gabe Behr",   tier:"C"},
+  {name:"Jesse Snell", tier:"C"},
+  {name:"Max A",       tier:"C"},
+  {name:"Ryan W",      tier:"C"},
+  {name:"Maddie Wilson",tier:"D"},
+  {name:"James H",     tier:"D"},
+  {name:"Avery English",tier:"D"},
+  {name:"Kenny K",     tier:"D"},
+  {name:"Harrison R",  tier:"D"},
+  {name:"Bryson",      tier:"D"},
+  {name:"Henry Arnett",tier:"E"},
+  {name:"Alphonse",    tier:"E"},
+  {name:"Colton V",    tier:"E"},
+  {name:"Axel G",      tier:"E"},
+  {name:"Will G",      tier:"E"},
+  {name:"Emily Neighbors",tier:"E"},
+];
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('chess_tourney');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return {
+    players: DEFAULT_PLAYERS.map((p,i) => ({...p, seed: i+1, id: i+1})),
+    rounds: {1:[],2:[],3:[],4:[],5:[]},
+    results: {},
+    nextId: DEFAULT_PLAYERS.length + 1
+  };
+}
+
+function saveState() {
+  localStorage.setItem('chess_tourney', JSON.stringify(state));
+}
+
+let state = loadState();
+let adminUnlocked = false;
+let activeRound = 1;
+
+// ── SEEDING ───────────────────────────────────────────────────────────────────
+function recalculateSeeds() {
+  // Sort by tier order, maintain relative order within tier
+  const tierIdx = t => TIER_ORDER.indexOf(t);
+  state.players.sort((a,b) => tierIdx(a.tier) - tierIdx(b.tier));
+  state.players.forEach((p,i) => p.seed = i+1);
+  saveState();
+  renderAdmin();
+  renderStandings();
+  const msg = document.getElementById('recalc-msg');
+  msg.className = 'msg success';
+  msg.textContent = '✓ Seeds recalculated from tiers';
+  setTimeout(() => msg.className = 'msg', 2500);
+}
+
+// ── SCORES ────────────────────────────────────────────────────────────────────
+function getPlayerScores() {
+  const scores = {};
+  state.players.forEach(p => { scores[p.id] = {total:0, rounds:{}}; });
+
+  for (let rnd = 1; rnd <= 5; rnd++) {
+    const pairs = state.rounds[rnd] || [];
+    pairs.forEach((pair, bi) => {
+      const key = `${rnd}-${bi}`;
+      const res = state.results[key];
+      if (!res) return;
+      const wScore = res==='W' ? 1 : res==='D' ? 0.5 : 0;
+      const bScore = res==='L' ? 1 : res==='D' ? 0.5 : 0;
+      if (scores[pair.white]) { scores[pair.white].total += wScore; scores[pair.white].rounds[rnd] = wScore; }
+      if (scores[pair.black]) { scores[pair.black].total += bScore; scores[pair.black].rounds[rnd] = bScore; }
+    });
+  }
+  return scores;
+}
+
+// ── RENDER STANDINGS ──────────────────────────────────────────────────────────
+function renderStandings() {
+  const scores = getPlayerScores();
+  const sorted = [...state.players].sort((a,b) => {
+    const sa = scores[a.id]?.total || 0;
+    const sb = scores[b.id]?.total || 0;
+    if (sb !== sa) return sb - sa;
+    return a.seed - b.seed;
+  });
+
+  if (!sorted.length) {
+    document.getElementById('standings-container').innerHTML =
+      '<div class="empty-state"><div class="icon">♟</div><p>No players yet. Add players in Admin.</p></div>';
+    return;
+  }
+
+  let html = `<table class="standings-table">
+    <thead><tr>
+      <th style="width:44px" class="center">#</th>
+      <th>Player</th>
+      <th class="center">Tier</th>
+      <th class="center">R1</th>
+      <th class="center">R2</th>
+      <th class="center">R3</th>
+      <th class="center">R4</th>
+      <th class="center">R5</th>
+      <th class="center">Pts</th>
+    </tr></thead><tbody>`;
+
+  sorted.forEach((p, idx) => {
+    const sc = scores[p.id] || {total:0,rounds:{}};
+    const rankClass = idx===0?'rank-1':idx===1?'rank-2':idx===2?'rank-3':'';
+    const tierColor = TIER_COLORS[p.tier] || '#888';
+
+    let roundPips = '';
+    for (let r=1;r<=5;r++) {
+      const v = sc.rounds[r];
+      if (v === undefined) {
+        roundPips += `<td><div class="round-scores"><div class="score-pip">—</div></div></td>`;
+      } else if (v === 1) {
+        roundPips += `<td><div class="round-scores"><div class="score-pip win">1</div></div></td>`;
+      } else if (v === 0.5) {
+        roundPips += `<td><div class="round-scores"><div class="score-pip draw">½</div></div></td>`;
+      } else {
+        roundPips += `<td><div class="round-scores"><div class="score-pip loss">0</div></div></td>`;
+      }
+    }
+
+    html += `<tr>
+      <td><span class="rank-num ${rankClass}">${idx+1}</span></td>
+      <td>
+        <div class="player-name">${p.name}</div>
+        <div class="player-seed">seed ${p.seed}</div>
+      </td>
+      <td><span class="tier-badge" style="background:${tierColor}">${p.tier}</span></td>
+      ${roundPips}
+      <td><span class="total-score">${sc.total % 1 === 0.5 ? sc.total.toFixed(1) : sc.total}</span></td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('standings-container').innerHTML = html;
+}
+
+// ── RENDER ROUNDS ─────────────────────────────────────────────────────────────
+function renderRounds() {
+  // Round selector buttons
+  let btnHtml = '';
+  for (let r=1;r<=5;r++) {
+    const hasPairs = (state.rounds[r]||[]).length > 0;
+    btnHtml += `<button class="rnd-btn ${activeRound===r?'active':''}" onclick="setRound(${r})">
+      Round ${r}${hasPairs?'':' <span style="opacity:0.4">·</span>'}
+    </button>`;
+  }
+  document.getElementById('round-selector').innerHTML = btnHtml;
+
+  const pairs = state.rounds[activeRound] || [];
+  if (!pairs.length) {
+    document.getElementById('rounds-container').innerHTML =
+      '<div class="empty-state"><div class="icon">⏳</div><p>Pairings not generated yet for Round ' + activeRound + '.<br>Admin can generate them in the Admin tab.</p></div>';
+    return;
+  }
+
+  const playerById = {};
+  state.players.forEach(p => playerById[p.id] = p);
+
+  let html = '<div class="matchup-grid">';
+  pairs.forEach((pair, bi) => {
+    const key = `${activeRound}-${bi}`;
+    const res = state.results[key];
+    const white = playerById[pair.white]?.name || '—';
+    const black = playerById[pair.black]?.name || '—';
+
+    let resultHtml = '';
+    if (pair.black === 'BYE') {
+      resultHtml = `<div class="matchup-result result-white">BYE — White advances</div>`;
+    } else if (!res) {
+      resultHtml = `<div class="matchup-result result-pending">Pending</div>`;
+    } else if (res==='W') {
+      resultHtml = `<div class="matchup-result result-white">⬜ ${white} wins</div>`;
+    } else if (res==='L') {
+      resultHtml = `<div class="matchup-result result-black">⬛ ${black} wins</div>`;
+    } else {
+      resultHtml = `<div class="matchup-result result-draw">½ · ½ Draw</div>`;
+    }
+
+    html += `<div class="matchup-card">
+      <div class="board-num">Board ${bi+1}</div>
+      <div class="matchup-players">
+        <div class="matchup-player white-side">⬜ ${white}</div>
+        <div class="vs-sep">vs</div>
+        <div class="matchup-player black-side">${black} ⬛</div>
+      </div>
+      ${resultHtml}
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('rounds-container').innerHTML = html;
+}
+
+function setRound(r) { activeRound = r; renderRounds(); }
+
+// ── RENDER ADMIN ──────────────────────────────────────────────────────────────
+function renderAdmin() {
+  if (!adminUnlocked) return;
+
+  document.getElementById('player-count').textContent = `(${state.players.length} players)`;
+
+  // Player list
+  let html = '';
+  state.players.forEach(p => {
+    const tierOpts = TIER_ORDER.map(t =>
+      `<option value="${t}" ${p.tier===t?'selected':''}>${t}</option>`
+    ).join('');
+    html += `<div class="player-row-admin">
+      <span class="seed-disp">#${p.seed}</span>
+      <span class="pname">${p.name}</span>
+      <select class="tier-select" onchange="updateTier(${p.id},this.value)">${tierOpts}</select>
+      <button class="remove-btn" onclick="removePlayer(${p.id})">✕</button>
+    </div>`;
+  });
+  document.getElementById('player-list-admin').innerHTML = html || '<p style="color:var(--text-dim);font-size:0.85rem">No players yet.</p>';
+
+  // Board selector for results
+  updateBoardSelector();
+}
+
+function updateBoardSelector() {
+  const rnd = parseInt(document.getElementById('res-round')?.value || 1);
+  const pairs = state.rounds[rnd] || [];
+  const playerById = {};
+  state.players.forEach(p => playerById[p.id] = p);
+  let opts = pairs.map((pair,i) => {
+    const w = playerById[pair.white]?.name || '?';
+    const b = playerById[pair.black]?.name || 'BYE';
+    return `<option value="${i}">Board ${i+1}: ${w} vs ${b}</option>`;
+  }).join('');
+  if (!opts) opts = '<option>— No pairings yet —</option>';
+  const el = document.getElementById('res-board');
+  if (el) el.innerHTML = opts;
+}
+
+// ── ADMIN ACTIONS ─────────────────────────────────────────────────────────────
+function checkPass() {
+  const val = document.getElementById('admin-pass').value;
+  const msg = document.getElementById('pass-msg');
+  if (val === ADMIN_PASS) {
+    adminUnlocked = true;
+    document.getElementById('admin-gate').style.display = 'none';
+    document.getElementById('admin-content').classList.add('visible');
+    renderAdmin();
+  } else {
+    msg.className = 'msg error';
+    msg.textContent = '✗ Wrong password';
+    setTimeout(()=>msg.className='msg',2000);
+  }
+}
+
+function addPlayer() {
+  const name = document.getElementById('new-player-name').value.trim();
+  const tier = document.getElementById('new-player-tier').value;
+  const msg = document.getElementById('add-msg');
+  if (!name) { msg.className='msg error'; msg.textContent='✗ Enter a name'; setTimeout(()=>msg.className='msg',2000); return; }
+  if (state.players.find(p=>p.name.toLowerCase()===name.toLowerCase())) {
+    msg.className='msg error'; msg.textContent='✗ Player already exists'; setTimeout(()=>msg.className='msg',2000); return;
+  }
+  const id = state.nextId++;
+  state.players.push({name, tier, seed: state.players.length+1, id});
+  saveState();
+  document.getElementById('new-player-name').value = '';
+  msg.className='msg success'; msg.textContent=`✓ ${name} added as Tier ${tier}`;
+  setTimeout(()=>msg.className='msg',2500);
+  renderAdmin(); renderStandings();
+}
+
+function updateTier(id, tier) {
+  const p = state.players.find(p=>p.id===id);
+  if (p) { p.tier = tier; saveState(); }
+}
+
+function removePlayer(id) {
+  const p = state.players.find(p=>p.id===id);
+  if (!p) return;
+  if (!confirm(`Remove ${p.name}?`)) return;
+  state.players = state.players.filter(p=>p.id!==id);
+  saveState(); renderAdmin(); renderStandings();
+}
+
+function generatePairings() {
+  const rnd = parseInt(document.getElementById('pair-round').value);
+  const msg = document.getElementById('pair-msg');
+  const n = state.players.length;
+  if (!n) { msg.className='msg error'; msg.textContent='✗ No players added yet'; setTimeout(()=>msg.className='msg',2500); return; }
+
+  let sorted;
+  if (rnd === 1) {
+    sorted = [...state.players].sort((a,b)=>a.seed-b.seed);
+  } else {
+    const scores = getPlayerScores();
+    sorted = [...state.players].sort((a,b)=>{
+      const sa = scores[a.id]?.total||0, sb = scores[b.id]?.total||0;
+      if (sb!==sa) return sb-sa;
+      return a.seed-b.seed;
+    });
+  }
+
+  const pairs = [];
+  const half = Math.floor(sorted.length/2);
+  for (let i=0;i<half;i++) {
+    pairs.push({white: sorted[i].id, black: sorted[i+half].id});
+  }
+  if (sorted.length%2===1) {
+    pairs.push({white: sorted[sorted.length-1].id, black:'BYE'});
+  }
+
+  state.rounds[rnd] = pairs;
+  saveState();
+  msg.className='msg success'; msg.textContent=`✓ Round ${rnd} pairings generated (${pairs.length} boards)`;
+  setTimeout(()=>msg.className='msg',2500);
+  renderAdmin(); renderRounds();
+}
+
+function enterResult() {
+  const rnd = parseInt(document.getElementById('res-round').value);
+  const board = parseInt(document.getElementById('res-board').value);
+  const result = document.getElementById('res-result').value;
+  const msg = document.getElementById('result-msg');
+
+  if (isNaN(board)) { msg.className='msg error'; msg.textContent='✗ Generate pairings first'; setTimeout(()=>msg.className='msg',2500); return; }
+  const key = `${rnd}-${board}`;
+  state.results[key] = result;
+  saveState();
+  msg.className='msg success'; msg.textContent=`✓ Round ${rnd} Board ${board+1} result saved`;
+  setTimeout(()=>msg.className='msg',2500);
+  renderStandings(); renderRounds();
+}
+
+function resetAll() {
+  localStorage.removeItem('chess_tourney');
+  state = loadState();
+  renderStandings(); renderRounds(); renderAdmin();
+}
+
+// ── PANELS ────────────────────────────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  event.target.classList.add('active');
+  if (name==='rounds') renderRounds();
+  if (name==='admin') renderAdmin();
+}
+
+// Round select change → update board dropdown
+document.addEventListener('change', e => {
+  if (e.target.id === 'res-round') updateBoardSelector();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderStandings();
+renderRounds();
+</script>
+
+</body>
+</html>
