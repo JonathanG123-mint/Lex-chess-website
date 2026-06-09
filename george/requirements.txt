@@ -1,0 +1,35 @@
+# Core
+python-dotenv>=1.0.0
+requests>=2.31.0
+httpx>=0.27.0
+
+# Browser automation for Blackboard (Duo 2FA support)
+playwright>=1.44.0
+
+# Google APIs
+google-auth>=2.29.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+google-api-python-client>=2.128.0
+
+# Anthropic / Claude
+anthropic>=0.28.0
+
+# Telegram
+python-telegram-bot>=21.3
+
+# Scheduling
+schedule>=1.2.2
+
+# Date/time handling
+python-dateutil>=2.9.0
+pytz>=2024.1
+
+# Retry logic
+tenacity>=8.3.0
+
+# Markdown to HTML (for dashboard)
+markdown>=3.6
+
+# Logging / utilities
+colorlog>=6.8.2

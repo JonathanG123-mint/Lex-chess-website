@@ -1,0 +1,18 @@
+# Credentials — NEVER commit these
+.env
+credentials.json
+token.json
+george_bb_session.json
+
+# Generated output
+briefings/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Playwright browser downloads
+playwright-report/
